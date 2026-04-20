@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Volt Chat — Architecture Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1117; font-family: 'Segoe UI', Arial, sans-serif; color: #e2e8f0; padding: 40px 20px; }
+  h1 { text-align: center; color: #facc15; font-size: 26px; letter-spacing: 2px; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #94a3b8; font-size: 13px; margin-bottom: 40px; }
+
+  .diagram { max-width: 960px; margin: 0 auto; }
+
+  /* ── Top row: External user + Internet ── */
+  .ext-row { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .ext-box { background: #1e293b; border: 2px solid #334155; border-radius: 10px; padding: 14px 22px; text-align: center; min-width: 140px; }
+  .ext-box .icon { font-size: 30px; }
+  .ext-box .label { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .ext-box .sublabel { font-size: 11px; color: #64748b; }
+  .arrow { font-size: 22px; color: #facc15; }
+
+  /* ── Cluster container ── */
+  .cluster {
+    border: 2px dashed #3b82f6;
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+  }
+  .cluster-label {
+    position: absolute;
+    top: -14px; left: 20px;
+    background: #0f1117;
+    padding: 2px 12px;
+    color: #3b82f6;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .namespace-label {
+    position: absolute;
+    top: -14px; right: 20px;
+    background: #0f1117;
+    padding: 2px 12px;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  /* ── Service cards row ── */
+  .services-row { display: flex; justify-content: space-between; align-items: stretch; gap: 16px; margin-bottom: 20px; }
+
+  .svc-card {
+    flex: 1;
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .svc-card.frontend { background: #0c2d1f; border: 2px solid #22c55e; }
+  .svc-card.backend  { background: #1c1a0a; border: 2px solid #facc15; }
+  .svc-card.mongodb  { background: #0d1f30; border: 2px solid #38bdf8; }
+
+  .svc-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+  .frontend .svc-title { color: #22c55e; }
+  .backend  .svc-title { color: #facc15; }
+  .mongodb  .svc-title { color: #38bdf8; }
+
+  .svc-tech { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+  .svc-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .badge-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 8px; }
+  .badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: bold;
+  }
+  .badge.green  { background: #14532d; color: #86efac; }
+  .badge.yellow { background: #713f12; color: #fde68a; }
+  .badge.blue   { background: #0c4a6e; color: #7dd3fc; }
+  .badge.gray   { background: #1e293b; color: #94a3b8; }
+
+  /* arrows between cards */
+  .svc-arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+  .svc-arrow-row .arr { font-size: 20px; color: #475569; }
+
+  /* ── Infra row ── */
+  .infra-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .infra-box {
+    flex: 1; background: #1a1f2e; border: 1px solid #334155; border-radius: 8px;
+    padding: 10px 12px; font-size: 11px; color: #94a3b8;
+  }
+  .infra-box strong { display: block; color: #cbd5e1; margin-bottom: 4px; font-size: 12px; }
+  .infra-box code { background: #0f172a; padding: 1px 5px; border-radius: 3px; font-size: 10px; color: #7dd3fc; }
+
+  /* ── DNS table ── */
+  .dns-section { max-width: 960px; margin: 28px auto 0; }
+  .dns-section h2 { color: #94a3b8; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: #1e293b; color: #94a3b8; padding: 8px 14px; text-align: left; }
+  td { padding: 8px 14px; border-bottom: 1px solid #1e293b; }
+  tr:last-child td { border-bottom: none; }
+  td code { color: #7dd3fc; }
+
+  /* ── Flow section ── */
+  .flow-section { max-width: 960px; margin: 28px auto 0; }
+  .flow-section h2 { color: #94a3b8; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .flow-steps { display: flex; flex-wrap: wrap; gap: 10px; }
+  .step {
+    background: #1a1f2e; border: 1px solid #334155; border-radius: 8px;
+    padding: 10px 16px; font-size: 12px; flex: 1; min-width: 180px;
+  }
+  .step-num { color: #facc15; font-weight: bold; font-size: 16px; margin-right: 6px; }
+
+  /* ── Legend ── */
+  .legend { max-width: 960px; margin: 24px auto 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 11px; color: #64748b; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  footer { text-align: center; margin-top: 40px; font-size: 11px; color: #334155; }
+</style>
+</head>
+<body>
+
+<h1>⚡ VOLT CHAT</h1>
+<p class="subtitle">MERN Stack Real-Time Chat · Kubernetes Architecture</p>
+
+<div class="diagram">
+
+  <!-- External access -->
+  <div class="ext-row">
+    <div class="ext-box">
+      <div class="icon">🌐</div>
+      <div class="label">External Users</div>
+      <div class="sublabel">Browser / Client</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div class="ext-box">
+      <div class="icon">🔀</div>
+      <div class="label">NodePort :30080</div>
+      <div class="sublabel">OR Ingress (nginx)</div>
+    </div>
+    <div class="arrow">▶</div>
+    <div class="ext-box">
+      <div class="icon">🔒</div>
+      <div class="label">Ingress Controller</div>
+      <div class="sublabel">TLS termination</div>
+    </div>
+  </div>
+
+  <!-- Kubernetes Cluster -->
+  <div class="cluster">
+    <span class="cluster-label">☸ Kubernetes Cluster</span>
+    <span class="namespace-label">Namespace: volt-chat</span>
+
+    <div class="services-row">
+
+      <!-- Frontend -->
+      <div class="svc-card frontend">
+        <div class="svc-icon">⚛️</div>
+        <div class="svc-title">Frontend</div>
+        <div class="svc-tech">React 18 + nginx</div>
+        <div class="badge-row">
+          <span class="badge green">Deployment</span>
+          <span class="badge green">2 replicas</span>
+          <span class="badge gray">NodePort :30080</span>
+          <span class="badge gray">HPA: 2–6 pods</span>
+        </div>
+        <div style="margin-top:10px; font-size:10px; color:#64748b; line-height:1.7">
+          Serves React SPA<br/>
+          Proxies /api/* → backend-service<br/>
+          Proxies /socket.io/* → backend-service
+        </div>
+      </div>
+
+      <div class="svc-arrow-row"><span class="arr">▶</span></div>
+
+      <!-- Backend -->
+      <div class="svc-card backend">
+        <div class="svc-icon">🟨</div>
+        <div class="svc-title">Backend</div>
+        <div class="svc-tech">Node.js + Express + Socket.io</div>
+        <div class="badge-row">
+          <span class="badge yellow">Deployment</span>
+          <span class="badge yellow">2 replicas</span>
+          <span class="badge gray">ClusterIP :5000</span>
+          <span class="badge gray">HPA: 2–8 pods</span>
+        </div>
+        <div style="margin-top:10px; font-size:10px; color:#64748b; line-height:1.7">
+          REST API (/api/auth, /api/messages)<br/>
+          WebSocket (Socket.io events)<br/>
+          JWT auth middleware<br/>
+          /health probe endpoint
+        </div>
+      </div>
+
+      <div class="svc-arrow-row"><span class="arr">▶</span></div>
+
+      <!-- MongoDB -->
+      <div class="svc-card mongodb">
+        <div class="svc-icon">🍃</div>
+        <div class="svc-title">MongoDB</div>
+        <div class="svc-tech">MongoDB 7.0</div>
+        <div class="badge-row">
+          <span class="badge blue">Deployment</span>
+          <span class="badge blue">1 replica</span>
+          <span class="badge gray">ClusterIP :27017</span>
+          <span class="badge gray">PVC: 1Gi</span>
+        </div>
+        <div style="margin-top:10px; font-size:10px; color:#64748b; line-height:1.7">
+          Stores users + messages<br/>
+          PersistentVolumeClaim<br/>
+          Readiness/liveness probes<br/>
+          Init container wait gate
+        </div>
+      </div>
+    </div>
+
+    <!-- Infra row -->
+    <div class="infra-row">
+      <div class="infra-box">
+        <strong>📋 ConfigMap</strong>
+        <code>volt-chat-config</code>
+        NODE_ENV, PORT, MONGODB_URI, CLIENT_URL
+      </div>
+      <div class="infra-box">
+        <strong>🔑 Secret</strong>
+        <code>volt-chat-secrets</code>
+        JWT_SECRET (base64-encoded)
+      </div>
+      <div class="infra-box">
+        <strong>💾 PersistentVolume</strong>
+        <code>mongodb-pv</code>
+        1Gi · ReadWriteOnce · hostPath
+      </div>
+      <div class="infra-box">
+        <strong>📈 HPA</strong>
+        <code>backend-hpa / frontend-hpa</code>
+        CPU ≥70% · Mem ≥80% trigger
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DNS table -->
+<div class="dns-section">
+  <h2>🌐 Internal Cluster DNS</h2>
+  <table>
+    <thead><tr><th>Service</th><th>FQDN (in-cluster)</th><th>Short DNS</th><th>Port</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>MongoDB</td><td><code>mongodb-service.volt-chat.svc.cluster.local</code></td><td><code>mongodb-service</code></td><td>27017</td><td>ClusterIP</td></tr>
+      <tr><td>Backend</td><td><code>backend-service.volt-chat.svc.cluster.local</code></td><td><code>backend-service</code></td><td>5000</td><td>ClusterIP</td></tr>
+      <tr><td>Frontend</td><td><code>frontend-service.volt-chat.svc.cluster.local</code></td><td><code>frontend-service</code></td><td>80</td><td>NodePort (30080)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Request flow -->
+<div class="flow-section">
+  <h2>🔄 Request Flow</h2>
+  <div class="flow-steps">
+    <div class="step"><span class="step-num">1</span> User opens browser → <strong>NODE_IP:30080</strong> or Ingress domain</div>
+    <div class="step"><span class="step-num">2</span> <strong>nginx</strong> in frontend pod serves React SPA (index.html)</div>
+    <div class="step"><span class="step-num">3</span> React loads, calls <strong>/api/auth/login</strong> → nginx proxies to <code>backend-service:5000</code></div>
+    <div class="step"><span class="step-num">4</span> Backend validates credentials against <strong>MongoDB</strong> → returns JWT token</div>
+    <div class="step"><span class="step-num">5</span> React opens <strong>Socket.io WebSocket</strong> → nginx upgrades connection → backend pod</div>
+    <div class="step"><span class="step-num">6</span> Backend broadcasts events (<code>message:new</code>, <code>users:online</code>) to room subscribers</div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div> Frontend tier</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#facc15"></div> Backend tier</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#38bdf8"></div> Data tier</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Kubernetes boundary</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#334155"></div> Config / Secrets / Storage</div>
+</div>
+
+<footer>Volt Chat · Kubernetes Architecture Diagram · Generated for documentation purposes</footer>
+
+</body>
+</html>
